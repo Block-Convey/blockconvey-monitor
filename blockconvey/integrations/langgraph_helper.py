@@ -23,7 +23,6 @@ Usage:
 
 from __future__ import annotations
 
-import time
 from typing import Any, Optional
 
 from blockconvey.integrations.langchain import BlockConveyCallbackHandler
@@ -37,6 +36,10 @@ class PRISMtraceLangGraphHandler(BlockConveyCallbackHandler):
     Subclass of ``BlockConveyCallbackHandler`` that tags every emitted
     trace's model name with ``[langgraph]`` so the server-side
     architecture extractor detects ``framework="langgraph"``.
+
+    Tagging is applied in ``_emit_trace`` — the single trace-emission
+    funnel point in the parent — so all callback events (LLM-end,
+    tool-end, chain-end, etc.) are covered automatically.
     """
 
     def __init__(
@@ -66,46 +69,11 @@ class PRISMtraceLangGraphHandler(BlockConveyCallbackHandler):
                 base_url=endpoint,
             )
 
-    def on_llm_end(self, response: Any, run_id: Any = None, **kwargs: Any) -> None:
-        run_key = str(run_id)
-        start = self._start_times.pop(run_key, time.time())
-        latency_ms = int((time.time() - start) * 1000)
-        inputs = self._inputs.pop(run_key, [])
-
-        output = ""
-        if response.generations:
-            gen = response.generations[0][0]
-            output = gen.text if hasattr(gen, "text") else str(gen)
-
-        model = "unknown"
-        if hasattr(response, "llm_output") and response.llm_output:
-            model = response.llm_output.get("model_name", "unknown")
-
+    def _emit_trace(self, **kwargs: Any) -> None:
+        model = kwargs.get("model", "unknown")
         if not str(model).startswith(_FRAMEWORK_TAG):
-            model = f"{_FRAMEWORK_TAG} {model}"
-
-        tokens_in = 0
-        tokens_out = 0
-        if hasattr(response, "llm_output") and response.llm_output:
-            usage = response.llm_output.get("token_usage", {})
-            tokens_in = usage.get("prompt_tokens", 0)
-            tokens_out = usage.get("completion_tokens", 0)
-
-        if isinstance(inputs, list) and inputs and isinstance(inputs[0], dict):
-            input_messages = inputs
-        else:
-            input_messages = [{"role": "user", "content": str(inputs)}]
-
-        self.monitor.trace(
-            input_messages=input_messages,
-            output_message=output,
-            model=model,
-            latency_ms=latency_ms,
-            token_count_input=tokens_in,
-            token_count_output=tokens_out,
-            agent_name=self.agent_name,
-            agent_id=self.agent_id,
-        )
+            kwargs["model"] = f"{_FRAMEWORK_TAG} {model}"
+        super()._emit_trace(**kwargs)
 
 
 def wrap_graph(graph: Any, handler: PRISMtraceLangGraphHandler) -> Any:

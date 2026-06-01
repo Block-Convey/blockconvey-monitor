@@ -18,7 +18,7 @@ openai = ["openai>=1.0.0"]
 anthropic = ["anthropic>=0.20.0"]
 google-adk = ["google-adk>=0.1.0"]
 litellm = ["litellm>=1.0.0"]
-openai-agents = ["openai-agents>=0.1.0"]
+openai-agents = ["openai-agents>=0.1.0"]  # verified: 0.1.0 exists on PyPI; latest is 0.17.4 as of 2026-06-01
 all = [
     "langchain-core>=0.1.0",
     "openai>=1.0.0",

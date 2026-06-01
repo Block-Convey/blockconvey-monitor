@@ -94,6 +94,56 @@ class TestPRISMtraceLangGraphHandler:
         handler = PRISMtraceLangGraphHandler(api_key="k", project_id="p")
         assert isinstance(handler, BlockConveyCallbackHandler)
 
+    def test_emit_trace_tags_model_with_langgraph(self):
+        handler = PRISMtraceLangGraphHandler(api_key="k", project_id="p")
+        captured = {}
+        handler.monitor.trace = lambda **kw: captured.update(kw)
+        handler._emit_trace(
+            input_messages=[{"role": "user", "content": "hi"}],
+            output_message="hello",
+            model="gpt-4o",
+        )
+        assert captured["model"].startswith("[langgraph]")
+        assert "gpt-4o" in captured["model"]
+
+    def test_emit_trace_does_not_double_tag(self):
+        handler = PRISMtraceLangGraphHandler(api_key="k", project_id="p")
+        captured = {}
+        handler.monitor.trace = lambda **kw: captured.update(kw)
+        handler._emit_trace(model="[langgraph] gpt-4o")
+        assert captured["model"] == "[langgraph] gpt-4o"
+
+    def test_on_llm_end_tags_model(self):
+        from unittest.mock import MagicMock
+        handler = PRISMtraceLangGraphHandler(api_key="k", project_id="p")
+        captured = {}
+        handler.monitor.trace = lambda **kw: captured.update(kw)
+
+        handler._start_times["run-1"] = 0
+        handler._inputs["run-1"] = [{"role": "user", "content": "test"}]
+
+        response = MagicMock()
+        gen = MagicMock()
+        gen.text = "response text"
+        response.generations = [[gen]]
+        response.llm_output = {"model_name": "claude-sonnet-4-6", "token_usage": {}}
+
+        handler.on_llm_end(response, run_id="run-1")
+        assert captured["model"].startswith("[langgraph]")
+        assert "claude-sonnet-4-6" in captured["model"]
+
+    def test_direct_emit_trace_tags_non_llm_event(self):
+        handler = PRISMtraceLangGraphHandler(api_key="k", project_id="p")
+        captured = {}
+        handler.monitor.trace = lambda **kw: captured.update(kw)
+        handler._emit_trace(
+            input_messages=[{"role": "tool", "content": "result"}],
+            output_message="tool output",
+            model="tool:calculator",
+        )
+        assert captured["model"].startswith("[langgraph]")
+        assert "tool:calculator" in captured["model"]
+
 
 class TestWrapGraph:
     def test_wrap_graph_injects_callbacks(self):

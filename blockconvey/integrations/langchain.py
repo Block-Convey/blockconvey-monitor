@@ -150,7 +150,7 @@ class BlockConveyCallbackHandler:
         else:
             input_messages = [{"role": "user", "content": str(inputs)}]
 
-        self.monitor.trace(
+        self._emit_trace(
             input_messages=input_messages,
             output_message=output,
             model=model,
@@ -160,6 +160,9 @@ class BlockConveyCallbackHandler:
             agent_name=self.agent_name,
             agent_id=self.agent_id,
         )
+
+    def _emit_trace(self, **kwargs):
+        self.monitor.trace(**kwargs)
 
     def on_llm_error(self, error, run_id=None, **kwargs):
         self._start_times.pop(str(run_id), None)
