@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="blockconvey-monitor",
-    version="0.1.3",
+    version="0.3.0",
     packages=find_packages(),
     install_requires=["httpx>=0.24.0"],
     extras_require={
@@ -10,8 +10,18 @@ setup(
         "openai": ["openai>=1.0.0"],
         "anthropic": ["anthropic>=0.20.0"],
         "bedrock": ["boto3>=1.26.0"],
+        "google-adk": ["google-adk>=0.1.0"],
         "litellm": ["litellm>=1.0.0"],
-        "all": ["langchain-core>=0.1.0", "openai>=1.0.0", "anthropic>=0.20.0", "boto3>=1.26.0", "litellm>=1.0.0"],
+        "openai-agents": ["openai-agents>=0.1.0"],
+        "all": [
+            "langchain-core>=0.1.0",
+            "openai>=1.0.0",
+            "anthropic>=0.20.0",
+            "boto3>=1.26.0",
+            "google-adk>=0.1.0",
+            "litellm>=1.0.0",
+            "openai-agents>=0.1.0",
+        ],
     },
     python_requires=">=3.8",
     author="Block Convey",
