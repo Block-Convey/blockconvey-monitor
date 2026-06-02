@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blockconvey-monitor"
-version = "0.1.3"
+version = "0.3.0"
 description = "Production AI agent observability for regulated industries"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -16,7 +16,17 @@ dependencies = ["httpx>=0.24.0"]
 langchain = ["langchain-core>=0.1.0"]
 openai = ["openai>=1.0.0"]
 anthropic = ["anthropic>=0.20.0"]
-all = ["langchain-core>=0.1.0", "openai>=1.0.0", "anthropic>=0.20.0"]
+google-adk = ["google-adk>=0.1.0"]
+litellm = ["litellm>=1.0.0"]
+openai-agents = ["openai-agents>=0.1.0"]  # verified: 0.1.0 exists on PyPI; latest is 0.17.4 as of 2026-06-01
+all = [
+    "langchain-core>=0.1.0",
+    "openai>=1.0.0",
+    "anthropic>=0.20.0",
+    "google-adk>=0.1.0",
+    "litellm>=1.0.0",
+    "openai-agents>=0.1.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/Block-Convey/blockconvey-monitor"
